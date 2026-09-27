@@ -1,4 +1,9 @@
 # Spring API Change Guard
+# Spring API Change Guard
+
+[![JetBrains Marketplace](https://img.shields.io/jetbrains/plugin/v/com.pravalika.springapiguard.svg)](https://plugins.jetbrains.com/plugin/33699-spring-api-change-guard)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/com.pravalika.springapiguard.svg)](https://plugins.jetbrains.com/plugin/33699-spring-api-change-guard)
+[![Rating](https://img.shields.io/jetbrains/plugin/r/rating/com.pravalika.springapiguard.svg)](https://plugins.jetbrains.com/plugin/33699-spring-api-change-guard)
 
 **Spring API Change Guard** is an IntelliJ IDEA plugin that detects changes in Spring Boot REST APIs by comparing the current API surface with the version stored at the Git HEAD.
 
