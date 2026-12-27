@@ -11,6 +11,7 @@ public final class ApiEndpoint {
     private final String method;
     private final List<ApiParameter> parameters;
     private final String responseType;
+    private final String responseStatus;
 
     public ApiEndpoint(
             String httpMethod,
@@ -20,12 +21,25 @@ public final class ApiEndpoint {
             List<ApiParameter> parameters,
             String responseType
     ) {
+        this(httpMethod, path, controller, method, parameters, responseType, null);
+    }
+
+    public ApiEndpoint(
+            String httpMethod,
+            String path,
+            String controller,
+            String method,
+            List<ApiParameter> parameters,
+            String responseType,
+            String responseStatus
+    ) {
         this.httpMethod = httpMethod;
         this.path = path;
         this.controller = controller;
         this.method = method;
         this.parameters = parameters;
         this.responseType = responseType;
+        this.responseStatus = responseStatus;
     }
 
     public String getHttpMethod() {
@@ -50,6 +64,10 @@ public final class ApiEndpoint {
 
     public String getResponseType() {
         return responseType;
+    }
+
+    public String getResponseStatus() {
+        return responseStatus;
     }
 
     /**

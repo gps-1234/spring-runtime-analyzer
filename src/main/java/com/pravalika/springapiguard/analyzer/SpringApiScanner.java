@@ -5,11 +5,13 @@ import com.intellij.openapi.project.Project;
 import com.intellij.openapi.vfs.VfsUtilCore;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiAnnotation;
+import com.intellij.psi.PsiAnnotationMemberValue;
 import com.intellij.psi.PsiClass;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiManager;
 import com.intellij.psi.PsiMethod;
 import com.intellij.psi.PsiParameter;
+import com.intellij.psi.PsiReferenceExpression;
 import com.intellij.psi.search.FileTypeIndex;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.psi.PsiJavaFile;
@@ -163,7 +165,8 @@ public final class SpringApiScanner {
                                         controller,
                                         methodName,
                                         parameters,
-                                        responseType
+                                        responseType,
+                                        getResponseStatus(method)
                                 );
 
                         String uniqueKey =
@@ -264,6 +267,28 @@ public final class SpringApiScanner {
         }
 
         return "";
+    }
+
+    private String getResponseStatus(PsiMethod method) {
+        for (PsiAnnotation annotation : method.getAnnotations()) {
+            if (!isAnnotation(annotation, "ResponseStatus")) {
+                continue;
+            }
+
+            PsiAnnotationMemberValue status = annotation.findDeclaredAttributeValue("code");
+            if (status == null) {
+                status = annotation.findDeclaredAttributeValue("value");
+            }
+            if (status == null) {
+                return "annotation default";
+            }
+
+            // Treat HttpStatus.CREATED and a static import of CREATED alike.
+            return status instanceof PsiReferenceExpression reference
+                    ? reference.getReferenceName()
+                    : status.getText();
+        }
+        return null;
     }
 
     private List<Mapping> getRequestMappings(
@@ -640,7 +665,8 @@ public final class SpringApiScanner {
                                     method.getReturnType() != null
                                             ? method.getReturnType()
                                               .getPresentableText()
-                                            : "void"
+                                            : "void",
+                                    getResponseStatus(method)
                             )
                     );
                 }

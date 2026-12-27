@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 public final class ApiChangeAnalyzer {
@@ -79,6 +80,23 @@ public final class ApiChangeAnalyzer {
                     currentEndpoint,
                     changes
             );
+
+            String oldStatus = previous.getResponseStatus();
+            String newStatus = currentEndpoint.getResponseStatus();
+            if (!Objects.equals(oldStatus, newStatus)) {
+                changes.add(
+                        new ApiChange(
+                                ApiChange.Type.RESPONSE_CHANGED,
+                                previous,
+                                currentEndpoint,
+                                "Response status changed: " +
+                                        Objects.toString(oldStatus, "not declared") +
+                                        " → " +
+                                        Objects.toString(newStatus, "not declared"),
+                                true
+                        )
+                );
+            }
 
             if (!previous.getResponseType()
                     .equals(currentEndpoint.getResponseType())) {

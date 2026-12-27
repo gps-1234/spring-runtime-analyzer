@@ -20,6 +20,46 @@ public class ApiChangeAnalyzerTest {
     }
 
     @Test
+    public void addedResponseStatusIsBreaking() {
+        assertStatusChange(null, "CREATED", "not declared → CREATED");
+    }
+
+    @Test
+    public void removedResponseStatusIsBreaking() {
+        assertStatusChange("NO_CONTENT", null, "NO_CONTENT → not declared");
+    }
+
+    @Test
+    public void changedResponseStatusIsBreaking() {
+        assertStatusChange("CREATED", "OK", "CREATED → OK");
+    }
+
+    @Test
+    public void unchangedResponseStatusProducesNoChange() {
+        assertTrue(analyzer.compare(
+                List.of(endpointWithStatus("CREATED")),
+                List.of(endpointWithStatus("CREATED"))
+        ).isEmpty());
+    }
+
+    private void assertStatusChange(String before, String after, String expected) {
+        List<ApiChange> changes = analyzer.compare(
+                List.of(endpointWithStatus(before)),
+                List.of(endpointWithStatus(after))
+        );
+        assertEquals(1, changes.size());
+        ApiChange change = changes.get(0);
+        assertEquals(ApiChange.Type.RESPONSE_CHANGED, change.getType());
+        assertTrue(change.isBreaking());
+        assertEquals("Response status changed: " + expected, change.getMessage());
+    }
+
+    private ApiEndpoint endpointWithStatus(String status) {
+        return new ApiEndpoint("POST", "/users", "UserController", "createUser",
+                List.of(), "User", status);
+    }
+
+    @Test
     public void noChangesShouldProduceEmptyResult() {
 
         ApiEndpoint endpoint =
